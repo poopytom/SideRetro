@@ -22,7 +22,7 @@ class KeymapTest {
 
     @Test
     fun `mini controller maps every supported system without mirroring A and B`() {
-        for (system in GameSystem.entries.filterNot { it.isGenesis }) {
+        for (system in GameSystem.entries.filterNot { it.isGenesis || it.isSnes }) {
             assertEquals(LogicalButton.FACE_A, resolve(KeyEvent.KEYCODE_BUTTON_A, system, Keytile.MINI_CONTROLLER))
             assertEquals(LogicalButton.FACE_B, resolve(KeyEvent.KEYCODE_BUTTON_B, system, Keytile.MINI_CONTROLLER))
             assertEquals(LogicalButton.START, resolve(KeyEvent.KEYCODE_BUTTON_START, system, Keytile.MINI_CONTROLLER))
@@ -36,6 +36,34 @@ class KeymapTest {
         assertEquals(LogicalButton.L, resolve(KeyEvent.KEYCODE_BUTTON_X, GameSystem.GBA, Keytile.MINI_CONTROLLER))
         assertEquals(LogicalButton.R, resolve(KeyEvent.KEYCODE_BUTTON_Y, GameSystem.GBA, Keytile.MINI_CONTROLLER))
         assertNull(resolve(KeyEvent.KEYCODE_BUTTON_X, GameSystem.NES, Keytile.MINI_CONTROLLER))
+    }
+
+    @Test
+    fun `snes maps the mini controller diamond by position and sends real X and Y`() {
+        val snes = GameSystem.SNES
+        assertEquals(LogicalButton.FACE_B, resolve(KeyEvent.KEYCODE_BUTTON_A, snes, Keytile.MINI_CONTROLLER))
+        assertEquals(LogicalButton.FACE_A, resolve(KeyEvent.KEYCODE_BUTTON_B, snes, Keytile.MINI_CONTROLLER))
+        assertEquals(LogicalButton.FACE_Y, resolve(KeyEvent.KEYCODE_BUTTON_X, snes, Keytile.MINI_CONTROLLER))
+        assertEquals(LogicalButton.FACE_X, resolve(KeyEvent.KEYCODE_BUTTON_Y, snes, Keytile.MINI_CONTROLLER))
+        assertEquals(LogicalButton.START, resolve(KeyEvent.KEYCODE_BUTTON_START, snes, Keytile.MINI_CONTROLLER))
+        assertEquals(LogicalButton.SELECT, resolve(KeyEvent.KEYCODE_BUTTON_SELECT, snes, Keytile.MINI_CONTROLLER))
+
+        assertEquals(LogicalButton.FACE_B, resolve(KeyEvent.KEYCODE_J, snes, Keytile.COMPACT_QWERTY))
+        assertEquals(LogicalButton.FACE_A, resolve(KeyEvent.KEYCODE_L, snes, Keytile.COMPACT_QWERTY))
+        assertEquals(LogicalButton.FACE_Y, resolve(KeyEvent.KEYCODE_U, snes, Keytile.COMPACT_QWERTY))
+        assertEquals(LogicalButton.FACE_X, resolve(KeyEvent.KEYCODE_O, snes, Keytile.COMPACT_QWERTY))
+
+        assertEquals(LogicalButton.FACE_B, resolve(KeyEvent.KEYCODE_7, snes, Keytile.NUMPAD))
+        assertEquals(LogicalButton.FACE_A, resolve(KeyEvent.KEYCODE_9, snes, Keytile.NUMPAD))
+        assertEquals(LogicalButton.FACE_Y, resolve(KeyEvent.KEYCODE_1, snes, Keytile.NUMPAD))
+        assertEquals(LogicalButton.FACE_X, resolve(KeyEvent.KEYCODE_3, snes, Keytile.NUMPAD))
+
+        assertEquals(RetroPad.X, LogicalButton.FACE_X.toRetroPad(snes))
+        assertEquals(RetroPad.Y, LogicalButton.FACE_Y.toRetroPad(snes))
+        assertEquals(RetroPad.A, LogicalButton.FACE_A.toRetroPad(snes))
+        assertEquals(RetroPad.B, LogicalButton.FACE_B.toRetroPad(snes))
+        assertNull(LogicalButton.FACE_X.toRetroPad(GameSystem.GBA))
+        assertNull(LogicalButton.FACE_Y.toRetroPad(GameSystem.GENESIS))
     }
 
     @Test
@@ -75,6 +103,7 @@ class KeymapTest {
             GameSystem.GBA to LogicalButton.L,
             GameSystem.NES to LogicalButton.SELECT,
             GameSystem.GENESIS to null,
+            GameSystem.SNES to LogicalButton.FACE_Y,
         )
         val expectedRightCorner = mapOf(
             GameSystem.GB to null,
@@ -82,6 +111,7 @@ class KeymapTest {
             GameSystem.GBA to LogicalButton.R,
             GameSystem.NES to null,
             GameSystem.GENESIS to LogicalButton.FACE_C,
+            GameSystem.SNES to LogicalButton.FACE_X,
         )
         for (system in GameSystem.entries) {
             assertEquals(expectedLeftCorner.getValue(system), resolve(KeyEvent.KEYCODE_DPAD_LEFT, system, Keytile.SUNDIAL))

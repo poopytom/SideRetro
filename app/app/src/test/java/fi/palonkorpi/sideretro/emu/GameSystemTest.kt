@@ -42,5 +42,17 @@ class GameSystemTest {
         assertFalse(GameSystem.GENESIS.hasSelect)
         assertTrue(GameSystem.NES.hasSelect)
         assertTrue(GameSystem.GENESIS.isGenesis)
+        assertTrue(GameSystem.SNES.isSnes)
+        assertTrue(GameSystem.SNES.hasShoulders)
+        assertTrue(GameSystem.SNES.hasSelect)
+        assertFalse(GameSystem.GBA.isSnes)
+    }
+
+    @Test
+    fun `snes roms resolve to snes9x and keep square pixel reporting`() {
+        assertEquals(GameSystem.SNES, GameSystem.forExtension("sfc"))
+        assertEquals(GameSystem.SNES, GameSystem.forExtension("SMC"))
+        assertEquals("snes9x2010", GameSystem.SNES.coreName)
+        assertEquals("uncorrected", GameSystem.SNES.coreOptions["snes9x_2010_aspect"])
     }
 }

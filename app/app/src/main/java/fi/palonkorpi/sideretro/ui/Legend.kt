@@ -71,6 +71,8 @@ object Legend {
         LogicalButton.FACE_A -> "A"
         LogicalButton.FACE_B -> "B"
         LogicalButton.FACE_C -> "C"
+        LogicalButton.FACE_X -> "X"
+        LogicalButton.FACE_Y -> "Y"
         LogicalButton.L -> "L"
         LogicalButton.R -> "R"
         LogicalButton.START -> "Start"

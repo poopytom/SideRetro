@@ -68,6 +68,24 @@ The app packages these prebuilt `arm64-v8a` libretro cores:
 - mGBA — Game Boy, Game Boy Color, Game Boy Advance
 - FCEUmm — NES
 - ClownMDEmu — Mega Drive / Genesis
+- Snes9x 2010 — Super NES (`libsnes9x2010_libretro_android.so`, **not checked in yet**)
+
+### Adding the SNES core
+
+The SNES core is not in the repository. Get the `arm64-v8a` build from the libretro buildbot
+(`https://buildbot.libretro.com/nightly/android/latest/arm64-v8a/snes9x2010_libretro_android.so.zip`),
+unzip it into `app/app/src/main/jniLibs/arm64-v8a/`, and add its hash to `CORE_SHA256SUMS`:
+
+```bash
+shasum -a 256 app/app/src/main/jniLibs/arm64-v8a/libsnes9x2010_libretro_android.so
+```
+
+The buildbot names the file `snes9x2010_libretro_android.so`; rename it with the `lib` prefix, or
+Android will not package it. Without the file, SNES games import but close immediately on launch
+(`Core missing` in logcat).
+
+Snes9x is under its own non-commercial licence rather than the GPL. That is fine for building and
+playing yourself; record it in `THIRD_PARTY_NOTICES.md` before publishing an APK that bundles it.
 
 They are located in `app/app/src/main/jniLibs/arm64-v8a/`; the exact bundled bytes are
 listed in [`CORE_SHA256SUMS`](CORE_SHA256SUMS). Do not replace a core binary without

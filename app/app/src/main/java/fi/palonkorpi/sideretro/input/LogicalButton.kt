@@ -12,11 +12,12 @@ import fi.palonkorpi.sideretro.emu.GameSystem
  * the labels/positions option (§3.3), which system is running — acts here, on one enum, instead
  * of multiplying into five per-tile special cases.
  *
- * [FACE_C] exists only for the Genesis three-button pad.
+ * [FACE_C] exists only for the Genesis three-button pad; [FACE_X] and [FACE_Y] only for the SNES.
  */
 enum class LogicalButton {
     UP, DOWN, LEFT, RIGHT,
     FACE_A, FACE_B, FACE_C,
+    FACE_X, FACE_Y,
     L, R,
     START, SELECT,
 
@@ -79,4 +80,6 @@ fun LogicalButton.toRetroPad(system: GameSystem): RetroPad? = when (this) {
     LogicalButton.FACE_A -> if (system.isGenesis) RetroPad.Y else RetroPad.A
     LogicalButton.FACE_B -> RetroPad.B
     LogicalButton.FACE_C -> if (system.isGenesis) RetroPad.A else null
+    LogicalButton.FACE_X -> if (system.isSnes) RetroPad.X else null
+    LogicalButton.FACE_Y -> if (system.isSnes) RetroPad.Y else null
 }

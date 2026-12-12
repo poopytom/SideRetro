@@ -167,14 +167,33 @@ object Keymap {
         // Only the GBA has shoulders, so on GB, GBC and NES these keys stay unbound rather than
         // being wired to a button the console does not have — otherwise the legend advertises an
         // "L" that does nothing, which is worse than showing nothing at all.
+        //
+        // SNES is the one system with a full four-button diamond, so it maps by *position*: the
+        // SNES pad is Nintendo-laid-out (B bottom, A right, Y left, X top) and the tile is
+        // Xbox-laid-out, so printed A plays SNES B, and so on round the diamond. That keeps
+        // run-and-jump (Y+B) under the thumb the way the games were designed; the legend shows the
+        // SNES letter on each button, so nothing has to be memorised. L and R come from holding
+        // Select (see [InputRouter]).
         KEYCODE_BUTTON_X -> when {
+            system.isSnes -> LogicalButton.FACE_Y
             system.isGenesis -> LogicalButton.FACE_A
             system.hasShoulders -> LogicalButton.L
             else -> null
         }
-        KEYCODE_BUTTON_A -> if (system.isGenesis) LogicalButton.FACE_B else LogicalButton.FACE_A
-        KEYCODE_BUTTON_B -> if (system.isGenesis) LogicalButton.FACE_C else LogicalButton.FACE_B
-        KEYCODE_BUTTON_Y -> if (system.hasShoulders) LogicalButton.R else null
+        KEYCODE_BUTTON_A -> when {
+            system.isSnes || system.isGenesis -> LogicalButton.FACE_B
+            else -> LogicalButton.FACE_A
+        }
+        KEYCODE_BUTTON_B -> when {
+            system.isSnes -> LogicalButton.FACE_A
+            system.isGenesis -> LogicalButton.FACE_C
+            else -> LogicalButton.FACE_B
+        }
+        KEYCODE_BUTTON_Y -> when {
+            system.isSnes -> LogicalButton.FACE_X
+            system.hasShoulders -> LogicalButton.R
+            else -> null
+        }
         KEYCODE_BUTTON_START -> LogicalButton.START
         KEYCODE_BUTTON_SELECT -> if (system.hasSelect) LogicalButton.SELECT else null
 
@@ -182,8 +201,14 @@ object Keymap {
         // J and L side by side with B on the left: the real GBA arrangement.
         KEYCODE_J -> if (system.isGenesis) LogicalButton.FACE_A else LogicalButton.FACE_B
         KEYCODE_L -> if (system.isGenesis) LogicalButton.FACE_B else LogicalButton.FACE_A
-        KEYCODE_U -> if (system.hasShoulders) LogicalButton.L else null
+        // SNES: U and O above J and L make a 2×2 block read as Y X / B A.
+        KEYCODE_U -> when {
+            system.isSnes -> LogicalButton.FACE_Y
+            system.hasShoulders -> LogicalButton.L
+            else -> null
+        }
         KEYCODE_O -> when {
+            system.isSnes -> LogicalButton.FACE_X
             system.isGenesis -> LogicalButton.FACE_C
             system.hasShoulders -> LogicalButton.R
             else -> null
@@ -195,8 +220,14 @@ object Keymap {
         // Fixed physical roles, the same on every system, so a player never relearns the tile.
         KEYCODE_7 -> if (system.isGenesis) LogicalButton.FACE_A else LogicalButton.FACE_B
         KEYCODE_9 -> if (system.isGenesis) LogicalButton.FACE_B else LogicalButton.FACE_A
-        KEYCODE_1 -> if (system.hasShoulders) LogicalButton.L else null
+        // SNES: 1 and 3 above 7 and 9, the same Y X / B A block as the QWERTY tile.
+        KEYCODE_1 -> when {
+            system.isSnes -> LogicalButton.FACE_Y
+            system.hasShoulders -> LogicalButton.L
+            else -> null
+        }
         KEYCODE_3 -> when {
+            system.isSnes -> LogicalButton.FACE_X
             system.isGenesis -> LogicalButton.FACE_C
             system.hasShoulders -> LogicalButton.R
             else -> null
@@ -236,12 +267,17 @@ object Keymap {
         KEYCODE_ENTER -> LogicalButton.FACE_B
         KEYCODE_TAB -> LogicalButton.START
 
+        // SNES needs eleven inputs and the Sundial has nine and no Select key to chord with, so it
+        // keeps the four face buttons and Start; Select is in the touch menu and L/R are not
+        // reachable on this tile.
         KEYCODE_DPAD_LEFT -> when {
+            system.isSnes -> LogicalButton.FACE_Y
             system.hasShoulders -> LogicalButton.L      // GBA: this is where Select would have gone
             system.hasSelect -> LogicalButton.SELECT
             else -> null                                 // Genesis has neither
         }
         KEYCODE_DPAD_RIGHT -> when {
+            system.isSnes -> LogicalButton.FACE_X
             system.hasShoulders -> LogicalButton.R
             system.isGenesis -> LogicalButton.FACE_C
             else -> null

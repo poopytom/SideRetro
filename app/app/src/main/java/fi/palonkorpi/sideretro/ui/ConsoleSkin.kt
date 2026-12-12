@@ -129,6 +129,23 @@ data class ConsoleSkin(
                 mode = "16-BIT",
                 glow = 0xFFDCE6FF.toInt(),
             )
+
+            // Pale two-tone grey plastic with lavender trim: the other 16-bit deck. The second
+            // word stays factual, so it is distinguished from the Mega Drive by colour alone.
+            GameSystem.SNES -> ConsoleSkin(
+                plateTop = 0xFFD9D7DE.toInt(),
+                plateBottom = 0xFFBDBAC4.toInt(),
+                well = 0xFF17161B.toInt(),
+                wellEdge = 0xFF6E6A78.toInt(),
+                wellRadiusDp = 6f,
+                stripes = listOf(0xFF6B5B9A.toInt(), 0xFFA89BCF.toInt()),
+                led = 0xFFD8453D.toInt(),
+                ink = 0xFF4A4060.toInt(),
+                subInk = 0xFF7D7889.toInt(),
+                letterInks = null,
+                mode = "16-BIT",
+                glow = 0xFFE6DEFF.toInt(),
+            )
         }
     }
 }

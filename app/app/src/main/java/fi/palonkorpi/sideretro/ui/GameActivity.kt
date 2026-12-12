@@ -28,6 +28,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.swordfish.libretrodroid.GLRetroView
 import com.swordfish.libretrodroid.GLRetroViewData
+import com.swordfish.libretrodroid.Variable
 import com.swordfish.libretrodroid.ShaderConfig
 import com.swordfish.libretrodroid.ViewportAlignment
 import fi.palonkorpi.sideretro.emu.GameSystem
@@ -494,6 +495,7 @@ class GameActivity : ComponentActivity() {
             // §6: SaveRAM is handed over at construction so battery-backed in-game saves survive a
             // call arriving mid-session, independently of the emulator state.
             saveRAMState = saves.readSaveRam()
+            variables = system.coreOptions.map { (key, value) -> Variable(key, value) }.toTypedArray()
         }
 
         val view = GLRetroView(this, data)

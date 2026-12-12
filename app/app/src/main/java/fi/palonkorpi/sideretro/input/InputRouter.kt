@@ -77,6 +77,72 @@ class InputRouter(
         return MenuKeymap.resolve(event.keyCode, inference.tile)
     }
 
+    // ---- SNES shoulder chord -----------------------------------------------------------------
+    //
+    // The SNES needs A, B, X, Y, L, R, Start and Select: eight buttons, and no tile with a Select
+    // key has more than six. Select is the button games almost never need mid-action, so it
+    // doubles as a shift: *hold* Select and the left face button is L, the right face button is R.
+    // A plain tap of Select still reaches the game, sent on release — the only cost is that Select
+    // arrives a few frames late, which no game notices.
+    //
+    // Chorded presses are remembered by keycode so their release always ends the same shoulder,
+    // even if Select was let go first.
+
+    private var selectHeld = false
+    private var selectChorded = false
+    private val chorded = mutableMapOf<Int, LogicalButton>()
+
+    private fun shoulderFor(button: LogicalButton): LogicalButton? = when (button) {
+        LogicalButton.FACE_Y -> LogicalButton.L
+        LogicalButton.FACE_A -> LogicalButton.R
+        else -> null
+    }
+
+    private fun send(retroView: GLRetroView?, action: Int, button: LogicalButton) {
+        val pad = button.toRetroPad(system) ?: return
+        retroView?.sendKeyEvent(action, pad.androidKeyCode, 0)
+    }
+
+    /** @return true if the SNES chord consumed this event. */
+    private fun dispatchSnesChord(event: KeyEvent, logical: LogicalButton, retroView: GLRetroView?): Boolean {
+        val down = event.action == KeyEvent.ACTION_DOWN
+        val up = event.action == KeyEvent.ACTION_UP
+
+        chorded[event.keyCode]?.let { shoulder ->
+            if (up) {
+                chorded.remove(event.keyCode)
+                send(retroView, KeyEvent.ACTION_UP, shoulder)
+            }
+            return true
+        }
+
+        if (logical == LogicalButton.SELECT) {
+            if (down && event.repeatCount == 0) {
+                selectHeld = true
+                selectChorded = false
+            } else if (up) {
+                selectHeld = false
+                if (!selectChorded) {
+                    send(retroView, KeyEvent.ACTION_DOWN, LogicalButton.SELECT)
+                    retroView?.postDelayed({
+                        send(retroView, KeyEvent.ACTION_UP, LogicalButton.SELECT)
+                    }, SELECT_TAP_MS)
+                }
+            }
+            return true
+        }
+
+        if (selectHeld && down && event.repeatCount == 0) {
+            val shoulder = shoulderFor(logical) ?: return false
+            selectChorded = true
+            chorded[event.keyCode] = shoulder
+            send(retroView, KeyEvent.ACTION_DOWN, shoulder)
+            return true
+        }
+
+        return false
+    }
+
     /**
      * @return true if the event was ours and must not travel further.
      */
@@ -89,10 +155,17 @@ class InputRouter(
             return true
         }
 
+        if (system.isSnes && dispatchSnesChord(event, logical, retroView)) return true
+
         val pad = logical.toRetroPad(system) ?: return true
         // port is always 0: `Input::onKeyEvent` indexes a GamePadState[4] unchecked, and this is a
         // single-player device with one tile.
         retroView?.sendKeyEvent(event.action, pad.androidKeyCode, 0)
         return true
+    }
+
+    private companion object {
+        /** Long enough to span a frame or two, so the core's input poll sees the tap. */
+        const val SELECT_TAP_MS = 80L
     }
 }

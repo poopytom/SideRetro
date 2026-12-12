@@ -30,7 +30,7 @@ The legend in the lower corner mirrors the tile in your hand. It identifies the 
 the keys you press, shows what each useful key does in the current system, and lights the physical
 button as you press it. The game stays primary: pixel-sharp, full-screen, and free of touch controls.
 
-SideRetro plays **Game Boy, Game Boy Color, Game Boy Advance, NES, and Mega Drive / Genesis** games.
+SideRetro plays **Game Boy, Game Boy Color, Game Boy Advance, NES, Super NES, and Mega Drive / Genesis** games.
 It does not include, fetch, or link to commercial games; bring legally obtained ROMs through the
 Android picker, sharing, or “open with.” Plain ROM files and single-ROM ZIP downloads both work.
 
@@ -58,8 +58,8 @@ Android picker, sharing, or “open with.” Plain ROM files and single-ROM ZIP 
 
 ## What it does
 
-- **Five systems, three focused cores.** mGBA handles GB, GBC, and GBA; FCEUmm handles NES;
-  ClownMDEmu handles three-button Mega Drive / Genesis games.
+- **Six systems, four focused cores.** mGBA handles GB, GBC, and GBA; FCEUmm handles NES;
+  Snes9x 2010 handles Super NES; ClownMDEmu handles three-button Mega Drive / Genesis games.
 - **A controller map for every Keytile.** The Mini Controller is the intended, most direct fit;
   Compact QWERTY, T9, Classic, and Sundial are playable adaptations built from the union of their
   real Android keycodes.
@@ -112,11 +112,25 @@ Two display orientations for face buttons are available in landscape:
 
 The legend always reflects the active choice.
 
+### Super NES
+
+The SNES pad has eight buttons and no tile has that many, so two rules apply:
+
+- **Face buttons map by position, not by printed letter.** The SNES diamond is B bottom, A right,
+  Y left, X top; the Mini Controller's printed A (bottom) plays SNES B, and so on. The legend shows
+  the SNES letter on every button. Compact QWERTY uses U O / J L as Y X / B A; T9 and Classic use
+  1 3 / 7 9 the same way.
+- **Hold Select for the shoulders.** While Select (Shift, or `*`) is held, the left face button is
+  **L** and the right face button is **R**. A quick tap of Select on its own still presses Select.
+
+The Sundial has no Select key, so on SNES it keeps the four face buttons and Start; Select is in
+the touch menu, and L and R are not available on that tile.
+
 ## Adding and managing games
 
 Choose **Add games** in the library, share a supported file to SideRetro, or open a browser download
-with SideRetro. Recognised extensions are `.gb`, `.gbc`, `.gba`, `.nes`, `.md`, `.gen`, `.smd`, and
-`.zip`.
+with SideRetro. Recognised extensions are `.gb`, `.gbc`, `.gba`, `.nes`, `.sfc`, `.smc`, `.md`, `.gen`, `.smd`,
+and `.zip`.
 
 A ZIP must contain exactly one supported ROM. SideRetro ignores common archive metadata, rejects
 ambiguous or unsafe archives, and extracts only into its private library. Imported games can be

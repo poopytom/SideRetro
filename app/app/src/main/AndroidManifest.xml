@@ -54,6 +54,8 @@
                 <data android:pathPattern=".*\\.gen" />
                 <data android:pathPattern=".*\\.smd" />
                 <data android:pathPattern=".*\\.bin" />
+                <data android:pathPattern=".*\\.sfc" />
+                <data android:pathPattern=".*\\.smc" />
                 <data android:pathPattern=".*\\.zip" />
                 <data android:pathPattern=".*\\.ZIP" />
             </intent-filter>
