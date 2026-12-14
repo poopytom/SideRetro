@@ -24,7 +24,12 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      # Upstream's committed gradle-wrapper.jar does not match any official Gradle release, so
+      # it is never run here: the official Gradle distribution is installed and used directly.
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.4.1"
+          validate-wrappers: false
 
       # The SNES core is not checked in; fetch the arm64 build from the libretro buildbot.
       # Android only packages native libraries whose names start with "lib".
@@ -50,8 +55,7 @@ jobs:
 
       - name: Test and build
         run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease
+          gradle --no-daemon :app:testDebugUnitTest :app:assembleRelease
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
