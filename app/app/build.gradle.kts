@@ -30,10 +30,14 @@ android {
 
     defaultConfig {
         applicationId = "fi.palonkorpi.sideretro"
+        // Fork builds install beside the official SideRetro instead of clashing with its
+        // signature, and each GitHub Actions run counts up so Android accepts it as an update.
+        applicationIdSuffix = ".fork"
         minSdk = 31          // Sidephone SP-01 = Android 12 / API 31
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        val ciRun = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()
+        versionCode = ciRun ?: 1
+        versionName = if (ciRun != null) "1.0-fork.$ciRun" else "1.0-fork"
 
         // The SP-01 is arm64-v8a. Single ABI keeps the APK to the three cores we actually ship.
         ndk { abiFilters += "arm64-v8a" }
